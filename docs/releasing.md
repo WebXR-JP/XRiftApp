@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | Windows x64 | `XRiftApp-<version>-windows-x64.zip` | `XRiftApp.exe`、ANGLE（`libEGL.dll` / `libGLESv2.dll`）、GStreamer の DLL とプラグイン、`licenses/` |
 | macOS arm64 | `XRiftApp-<version>-macos-arm64.dmg` | `XRiftApp.app`（GStreamer を同梱）、`licenses/` |
-| Linux x64 | `XRiftApp-<version>-linux-x64.tar.gz` | `XRiftApp`、同梱ライブラリ、`licenses/` |
+| Linux x64 | `XRiftApp-<version>-linux-x64.tar.gz` | `XRiftApp`、`licenses/`、`README.txt`（GStreamer などは同梱しない） |
 
 `<version>` はタグから `v` を除いたもの（例: `0.1.0`）。
 
@@ -22,7 +22,7 @@
 
 初回リリースまでに、次の状態にしておく。
 
-- 起動したときに `https://app.xrift.net/` を開く。現在の `--url` の既定は `about:blank` なので、既定値の変更かランチャーで担保する。
+- 起動したときに `https://app.xrift.net/` を開く（`xrift-native` の既定値で対応済み）。
 - 実行ファイル名と表示名を `XRiftApp` にする。macOS は `CFBundleExecutable` / `CFBundleName` / `CFBundleDisplayName` も合わせる。
 - 各アーカイブに `licenses/`（依存クレートを含む第三者ライセンスの一覧と全文）を入れる。
 - MPL-2.0 の変更ソースを取得できる状態にする。Servo は `WebXR-JP/servo` の `xrift` ブランチ、`wr_glyph_rasterizer` はこのリポジトリの `third-party/wr_glyph_rasterizer-0.70.1.patch`。
@@ -51,17 +51,23 @@ tools/make-macos-app.sh release
 
 ### Linux
 
+Ubuntu 24.04 のコンテナでビルドする。NixOS で作ったバイナリは `/nix/store` に依存し、他のディストロで動かない。
+
 ```sh
-nix-shell --run 'cargo build --release -p xrift-client'
+tools/build-linux-container.sh
+tools/package-linux.sh 0.1.0
 ```
 
-GStreamer とその他の依存ライブラリの同梱方法は未確定（AppImage か tar.gz + 同梱 `lib/`）。OpenXR ランタイムはユーザー環境のものを使う。同梱方法が決まるまではリリースしない。
+- 同梱するのは `XRiftApp`、`licenses/`、`README.txt` だけ。GStreamer・OpenXR ローダー・glibc は利用者側のものを使う（Servo の Linux 実装はシステムの GStreamer レジストリを読み、OpenXR ローダーは実行時に読み込む）。
+- 実行時依存は tar.gz 内の `README.txt` に書く（Ubuntu の `libopenxr-loader1`、`gstreamer1.0-plugins-*`、`gstreamer1.0-nice`、`gstreamer1.0-pipewire`、`ca-certificates`。Fedora は README を参照）。
+- クリーンな `ubuntu:24.04` で `ldd` に `not found` が無いことと、Xvfb + llvmpipe で `tests/spike.html` が `spike ok ... webgl2=ok` になることを確認する。
 
 ## リリースチェックリスト
 
 OS ごとに個別に判定する。揃っていない OS があっても、その OS を除いて公開してよい。
 
 - [ ] 対象 OS で起動し、XRift のログインとワールド入室を確認した（VR は可能な範囲で）
+- [ ] Linux はクリーンな `ubuntu:24.04` で `ldd` と `spike ok` を確認した
 - [ ] 起動時に `https://app.xrift.net/` が開く
 - [ ] 実行ファイル名・アプリ名が `XRiftApp`
 - [ ] `licenses/` を同梱した

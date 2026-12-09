@@ -39,6 +39,8 @@
 
 ### Linux
 
-- Wayland セッションが必要です。X11 / XWayland では Pointer Lock が成立しません。
+- 配布バイナリは glibc 2.39 以上（Ubuntu 24.04 でビルド）を前提にしています。NixOS では nix-ld を使うか、ソースからビルドしてください。
+- GStreamer と OpenXR ローダーは同梱していません。アーカイブ内の `README.txt` に従って導入してください。
+- Wayland を推奨します。X11 / XWayland では Pointer Lock が成立しません（Xvfb + Mesa での起動自体は確認済み）。
 - 画面共有は Wayland + PipeWire の環境でのみ動作します。
 - ファイル選択は XDG Desktop Portal 経由です。ダイアログはアプリの窓に対してモーダルになりません。

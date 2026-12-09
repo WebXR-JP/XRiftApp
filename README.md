@@ -33,7 +33,7 @@ macOS 版は窓での表示のみで、VR には対応していません。
 
 ### Linux
 
-tar.gz を展開して `XRiftApp` を実行します。Wayland と OpenXR ランタイム（Monado、WiVRn など）が必要です。X11 / XWayland では視点操作（Pointer Lock）ができないため、Wayland セッションで使ってください。チャットの読み上げには `speech-dispatcher` が必要です。
+tar.gz を展開して `XRiftApp` を実行します。Ubuntu 24.04 以降（glibc 2.39 以上）が目安です。GStreamer と OpenXR ローダーは同梱していないため、アーカイブ内の `README.txt` にあるコマンドで導入してください（Ubuntu は `libopenxr-loader1`、`gstreamer1.0-plugins-*`、`gstreamer1.0-nice`、`gstreamer1.0-pipewire`、`ca-certificates`）。Wayland を推奨します。X11 / XWayland では視点操作（Pointer Lock）ができません。NixOS では素のバイナリは動かないため、nix-ld かソースからのビルドが必要です。チャットの読み上げには `speech-dispatcher` が必要です。
 
 ## 対応状況
 
