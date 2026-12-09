@@ -1,0 +1,64 @@
+name: 不具合報告
+description: XRiftApp の不具合を報告する
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        個人情報（本名、メールアドレス、トークンなど）を含めないでください。ログは必要に応じて伏せ字にしてください。
+        セキュリティの問題は Issue ではなく [Security タブ](https://github.com/WebXR-JP/XRiftApp/security) から報告してください。
+  - type: input
+    id: version
+    attributes:
+      label: XRiftApp のバージョン
+      description: Releases のタグを書いてください。
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - Windows 10
+        - Windows 11
+        - macOS (Apple Silicon)
+        - Linux (Wayland)
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU とドライバ
+      placeholder: NVIDIA RTX 3090 / 595.71
+  - type: input
+    id: xr
+    attributes:
+      label: OpenXR ランタイムと HMD
+      description: VR で使っている場合だけ書いてください。
+      placeholder: WiVRn 26.6.2 + PICO 4 Ultra
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. XRiftApp を起動する
+        2. ...
+  - type: textarea
+    id: actual
+    attributes:
+      label: 期待した動作と、実際の動作
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ
+      description: ターミナルから `RUST_LOG=info` を付けて起動し、出力を貼ってください。
+      render: text
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
+      description: スクリーンショット、使っているワールド、その他分かること。

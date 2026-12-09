@@ -1,0 +1,30 @@
+# wr_glyph_rasterizer 0.70.1 へのパッチ（MPL-2.0）
+#
+# crates.io の wr_glyph_rasterizer 0.70.1 を展開したディレクトリで
+#   patch -p1 < wr_glyph_rasterizer-0.70.1.patch
+# を実行すると、XRiftApp が組み込んでいるソースと一致する。
+#
+# 変更内容: src/rasterizer.rs の process_glyph() で、TRANSFORM_GLYPHS が付いた
+# ビットマップグリフの scale を 1.0 に固定する。詳細は xrift-native の
+# vendor/wr_glyph_rasterizer/PATCH.md を参照。
+--- a/src/rasterizer.rs
++++ b/src/rasterizer.rs
+@@ -1859,6 +1859,18 @@
+ 
+         assert_eq!((glyph.left.fract(), glyph.top.fract()), (0.0, 0.0));
+ 
++        // When glyphs are rasterized in device space with a transform applied
++        // (TRANSFORM_GLYPHS), bitmap glyphs are already rasterized at the
++        // transformed device size. The backend-reported `scale` compensates for
++        // a transform that the shader does not apply in this mode, so reset it
++        // to 1.0 to avoid drawing color/bitmap glyphs at a fraction of their
++        // intended size.
++        if matches!(glyph.format, GlyphFormat::Bitmap | GlyphFormat::ColorBitmap) &&
++            job.font.flags.contains(FontInstanceFlags::TRANSFORM_GLYPHS)
++        {
++            glyph.scale = 1.0;
++        }
++
+         // Check if the glyph has a bitmap that needs to be downscaled.
+         glyph.downscale_bitmap_if_required(&job.font);
+ 
