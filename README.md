@@ -7,7 +7,7 @@ Servo を中核にした XRift のネイティブクライアントです。こ�
 
 ## ダウンロード
 
-[最新リリース](https://github.com/WebXR-JP/XRiftApp/releases/latest) から、使う OS のファイルを取得してください。各リリースには `SHA256SUMS.txt` が付きます。
+[最新リリース](https://github.com/WebXR-JP/XRiftApp/releases/latest) から、使う OS のファイルを取得してください。各リリースには `SHA256SUMS.txt` が付きます。OS によっては、公開後に同じリリースへ追加されることがあります。
 
 | OS | ファイル | 起動 |
 | --- | --- | --- |

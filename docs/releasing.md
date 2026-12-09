@@ -59,7 +59,9 @@ GStreamer とその他の依存ライブラリの同梱方法は未確定（AppI
 
 ## リリースチェックリスト
 
-- [ ] 3 OS で起動し、XRift のログインとワールド入室を確認した（VR は可能な範囲で）
+OS ごとに個別に判定する。揃っていない OS があっても、その OS を除いて公開してよい。
+
+- [ ] 対象 OS で起動し、XRift のログインとワールド入室を確認した（VR は可能な範囲で）
 - [ ] 起動時に `https://app.xrift.net/` が開く
 - [ ] 実行ファイル名・アプリ名が `XRiftApp`
 - [ ] `licenses/` を同梱した
@@ -69,19 +71,31 @@ GStreamer とその他の依存ライブラリの同梱方法は未確定（AppI
 
 ## 公開
 
+そろっている OS だけで公開してよい。残りの OS は、ビルドできたときに同じリリースへ追加する。
+
 ```sh
-sha256sum dist/XRiftApp-0.1.0-* > dist/SHA256SUMS.txt
+# 用意できた OS だけで公開する（例: Linux のみ）
+sha256sum dist/XRiftApp-0.1.0-linux-x64.tar.gz > dist/SHA256SUMS.txt
 
 gh release create v0.1.0 \
-  dist/XRiftApp-0.1.0-windows-x64.zip \
-  dist/XRiftApp-0.1.0-macos-arm64.dmg \
   dist/XRiftApp-0.1.0-linux-x64.tar.gz \
   dist/SHA256SUMS.txt \
   --title "XRiftApp v0.1.0" \
   --notes-file notes/v0.1.0.md
 ```
 
-プレリリースは `--prerelease` を付ける。公開後に差し替える場合は、ファイルを削除して再アップロードする（`gh release upload --clobber`）。
+Windows 機は desktop-nix とデュアルブートで同時に使えないため、Windows 版は後から追加する。
+
+```sh
+# Windows 機でビルドしたあと、同じタグへ追加する
+sha256sum dist/XRiftApp-0.1.0-* > dist/SHA256SUMS.txt
+gh release upload v0.1.0 dist/XRiftApp-0.1.0-windows-x64.zip
+gh release upload v0.1.0 dist/SHA256SUMS.txt --clobber
+```
+
+- アセットは公開後に追加できる。`SHA256SUMS.txt` は追加のたびに作り直し、`--clobber` で差し替える。
+- まだ無い OS は、リリースノートに「Windows 版は後日追加」のように書く。
+- プレリリースは `--prerelease` を付ける。
 
 ## リリースノートの雛形
 
