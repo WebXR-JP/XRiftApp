@@ -18,7 +18,7 @@ Servo、SpiderMonkey、wr_glyph_rasterizer は MPL-2.0 です。
 - XRiftApp が使う Servo の変更は、WebXR-JP/servo の `xrift` ブランチで公開しています。
 - wr_glyph_rasterizer への変更は、このリポジトリの `third-party/wr_glyph_rasterizer-0.70.1.patch` で公開しています。crates.io の 0.70.1 にこのパッチを適用すると、バイナリに組み込まれたソースと一致します。
 
-アプリ固有のコード（embedder）は MPL-2.0 の対象ファイルを含みません。
+Servo への変更は engine 側のファイルに閉じており、アプリ固有のコード（embedder）は独立したクレートとして実装しています。
 
 ## GStreamer
 
