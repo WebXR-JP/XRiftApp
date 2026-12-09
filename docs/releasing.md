@@ -12,7 +12,7 @@
 
 | OS | ファイル名 | 中身 |
 | --- | --- | --- |
-| Windows x64 | `XRiftApp-<version>-windows-x64.zip` | `XRiftApp.exe`、ANGLE（`libEGL.dll` / `libGLESv2.dll`）、GStreamer の DLL とプラグイン、`licenses/` |
+| Windows x64 | `XRiftApp-<version>-windows-x64.zip` | `XRiftApp.exe`、ANGLE（`libEGL.dll` / `libGLESv2.dll`）、GStreamer の DLL とプラグイン、`openxr_loader.dll`、必要なら VC++ ランタイム、`licenses/`、`README.txt` |
 | macOS arm64 | `XRiftApp-<version>-macos-arm64.dmg` | `XRiftApp.app`（GStreamer を同梱）、`licenses/` |
 | Linux x64 | `XRiftApp-<version>-linux-x64.tar.gz` | `XRiftApp`、`licenses/`、`README.txt`（GStreamer などは同梱しない） |
 
@@ -33,11 +33,16 @@
 
 ### Windows
 
+Windows 機で実行する（デュアルブートのため CI からは使えない）。
+
 ```powershell
-pwsh -File tools/build-windows.ps1
+pwsh -File tools/package-windows.ps1 0.1.0
 ```
 
-`target/release/` に exe、ANGLE の DLL、GStreamer の DLL とプラグインがそろう。`xrift-client.exe` を `XRiftApp.exe` にリネームし、`licenses/` を足して zip にする。
+- `build-windows.ps1` でビルドし、`XRiftApp.exe` へのリネーム、ANGLE / GStreamer の DLL、`openxr_loader.dll`、VC++ ランタイムの必要分、`licenses/`、`README.txt` をそろえて zip と SHA256 を作る。
+- OpenXR ローダーは Khronos OpenXR-SDK `release-1.1.65` を CMake でビルドして同梱する（`tools/build-openxr-loader.ps1`）。
+- 前提: Visual Studio Build Tools（MSVC・CMake・dumpbin）、git、GStreamer の開発用一式、`cargo-about`。
+- 実機での起動確認は、この後に別途行う。
 
 ### macOS
 
