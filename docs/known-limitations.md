@@ -35,7 +35,7 @@
 
 - Apple Silicon のみです。
 - VR には対応していません（窓での表示のみ）。
-- 公証を受けていないため、初回起動時に Gatekeeper の警告が出ます。
+- 公証を受けていないため、初回起動時に「壊れているため開けません」と表示されることがあります。Applications へ移してから `xattr -dr com.apple.quarantine /Applications/XRiftApp.app` を実行してください。
 
 ### Linux
 

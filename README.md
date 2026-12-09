@@ -23,10 +23,16 @@ zip を展開し、`XRiftApp.exe` を実行します。実行ファイルはコ�
 
 ### macOS
 
-dmg を開いて `XRiftApp.app` を Applications に移し、起動します。公証を受けていないため、初回は Finder でアプリを右クリックして「開く」を選びます。Gatekeeper に止められた場合は次を実行します。
+dmg を開いて `XRiftApp.app` を Applications に移し、起動します。公証を受けていないため、初回起動時に「壊れているため開けません」と表示されることがあります。これはファイルの破損ではなく、署名の信頼性によるものです。Applications へ移してから次を実行してください。
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/XRiftApp.app
+```
+
+ダウンロード自体が壊れていないかは、リリースの `SHA256SUMS.txt` と dmg の SHA256 を照合して確認できます。
+
+```sh
+shasum -a 256 XRiftApp-<version>-macos-arm64.dmg
 ```
 
 macOS 版は窓での表示のみで、VR には対応していません。
