@@ -13,7 +13,7 @@
 | OS | ファイル名 | 中身 |
 | --- | --- | --- |
 | Windows x64 | `XRiftApp-<version>-windows-x64.zip` | `XRiftApp.exe`、ANGLE（`libEGL.dll` / `libGLESv2.dll`）、GStreamer の DLL とプラグイン、`openxr_loader.dll`、必要なら VC++ ランタイム、`licenses/`、`README.txt` |
-| macOS arm64 | `XRiftApp-<version>-macos-arm64.dmg` | `XRiftApp.app`（GStreamer を同梱）、`licenses/` |
+| macOS arm64 | `XRiftApp-<version>-macos-arm64.dmg` | `XRiftApp.app`（GStreamer のプラグインと dylib を同梱）、`licenses/`、`README.txt`、Applications へのリンク |
 | Linux x64 | `XRiftApp-<version>-linux-x64.tar.gz` | `XRiftApp`、`licenses/`、`README.txt`（GStreamer などは同梱しない） |
 
 `<version>` はタグから `v` を除いたもの（例: `0.1.0`）。
@@ -46,13 +46,21 @@ pwsh -File tools/package-windows.ps1 0.1.0
 
 ### macOS
 
+macOS 機で、Servo が前提にしている公式 GStreamer 1.22.3 フレームワーク（`/Library/Frameworks/GStreamer.framework`）を入れてビルドする。Homebrew の GStreamer はビルド元 OS の minos を持ち、macOS 13 向けには配れない。
+
 ```sh
-cargo build --release -p xrift-client
-tools/link-gstreamer-plugins.sh release
-tools/make-macos-app.sh release
+export PKG_CONFIG_PATH=/Library/Frameworks/GStreamer.framework/Versions/1.0/lib/pkgconfig
+export PATH=/Library/Frameworks/GStreamer.framework/Versions/1.0/bin:$PATH
+rustup run 1.99.1 cargo build --release -p xrift-client
+
+cargo about generate --locked --target aarch64-apple-darwin about.hbs -o ~/licenses-macos/THIRD-PARTY-RUST.html
+tools/package-macos.sh 0.1.0 ~/licenses-macos
 ```
 
-現在の `.app` は `target/release/lib` への symlink で GStreamer を参照する開発用で、そのままでは配布できない。配布用には GStreamer のライブラリとプラグインを `.app` 内へ実体でコピーし、rpath を張り替える。署名は ad-hoc または Developer ID で行い、公証は未対応であることをリリースノートに書く。dmg は `hdiutil create` で作る。
+- フレームワークの初回導入（`sudo installer`）は、非公開リポジトリの `docs/build.md` に手順がある。
+- `tools/package-macos.sh` が `.app` を作り、40 個の GStreamer プラグインと依存 dylib を `Contents/MacOS/lib` へ集め、`@executable_path` / `@loader_path` に書き換えて ad-hoc 署名し、dmg と SHA256 を出す。
+- 公証は未対応。Apple Silicon / macOS 13 以降が対象。
+- 確認: 同梱バイナリの `otool -L` に外部の GStreamer / Homebrew パスが無いこと、`DYLD_PRINT_LIBRARIES=1` で `.app` 内の dylib だけが読まれること、`tests/spike.html` が `spike ok ... webgl2=ok` になること、`tests/audio.html` の WebAudio と `<audio>` が動くこと。
 
 ### Linux
 
